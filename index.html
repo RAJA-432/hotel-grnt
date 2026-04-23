@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Hotel - Luxury Experience</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="customCursor">
+        <div class="cursor-bellboy">
+            <span class="cursor-icon">🛎️</span>
+        </div>
+    </div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="hotel-logo-animate">🏨</div>
+            <h1>Grand Hotel</h1>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+            <p class="loading-text">Preparing your luxury experience...</p>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-container">
+            <button class="close-login" onclick="closeLoginModal()">✕</button>
+            <div class="login-header">
+                <span class="login-logo">🏨</span>
+                <h2>Welcome to Grand Hotel</h2>
+                <p>Select your portal</p>
+            </div>
+            <div class="login-tabs">
+                <button class="login-tab active" data-type="guest">
+                    <i class="fas fa-user"></i>
+                    <span>Guest</span>
+                </button>
+                <button class="login-tab" data-type="employee">
+                    <i class="fas fa-concierge-bell"></i>
+                    <span>Employee</span>
+                </button>
+                <button class="login-tab" data-type="admin">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Admin</span>
+                </button>
+            </div>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email / ID</label>
+                    <input type="text" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" required>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="rememberMe">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn-login">
+                    <span>Sign In</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="signup-link">
+                    <p>New to Grand Hotel? <a href="#" onclick="showSignupModal()">Create account</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="login-modal" id="signupModal">
+        <div class="login-container signup-container">
+            <button class="close-login" onclick="closeSignupModal()">✕</button>
+            <div class="login-header">
+                <span class="login-logo">🏨</span>
+                <h2>Create Your Account</h2>
+                <p>Join our luxury family</p>
+            </div>
+            <form class="login-form" id="signupForm">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="signupName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="signupEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> Phone Number</label>
+                    <input type="tel" id="signupPhone" placeholder="+1 (555) 000-0000" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create password" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Confirm Password</label>
+                    <input type="password" id="signupConfirmPassword" placeholder="Confirm password" required>
+                </div>
+                <button type="submit" class="btn-login btn-signup">
+                    <span>Create Account</span>
+                    <i class="fas fa-check"></i>
+                </button>
+                <div class="signup-link">
+                    <p>Already have an account? <a href="#" onclick="showLoginModal()">Sign In</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <div class="nav-brand">
+                <span class="brand-icon">🏨</span>
+                <span class="brand-name">Grand Hotel</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link active" data-section="home">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#" class="nav-link" data-section="booking">
+                    <i class="fas fa-bed"></i>
+                    <span>Book Room</span>
+                </a>
+                <a href="#" class="nav-link" data-section="dining">
+                    <i class="fas fa-utensils"></i>
+                    <span>Dining</span>
+                </a>
+                <a href="#" class="nav-link" data-section="services">
+                    <i class="fas fa-concierge-bell"></i>
+                    <span>Services</span>
+                </a>
+                <a href="#" class="nav-link" data-section="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            <div class="nav-actions">
+                <button class="notification-btn" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge">3</span>
+                </button>
+                <div class="user-menu" id="userMenu">
+                    <div class="user-avatar">
+                        <span id="userAvatar">👤</span>
+                    </div>
+                    <div class="user-dropdown">
+                        <div class="user-info">
+                            <h4 id="userName">Guest User</h4>
+                            <p id="userRole">Room 305</p>
+                        </div>
+                        <a href="#" class="dropdown-item" onclick="showProfile()">
+                            <i class="fas fa-user-circle"></i> Profile
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showBookings()">
+                            <i class="fas fa-calendar-alt"></i> My Bookings
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="showOrders()">
+                            <i class="fas fa-receipt"></i> My Orders
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Section -->
+            <section class="section home-section active" id="homeSection">
+                <!-- Hero Banner -->
+                <div class="hero-banner">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Experience <span class="highlight">Luxury</span> Like Never Before</h1>
+                        <p class="hero-subtitle">World-class accommodations, exquisite dining, and unparalleled service await you</p>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary btn-lg" onclick="navigateTo('booking')">
+                                <i class="fas fa-calendar-check"></i> Book Now
+                            </button>
+                            <button class="btn btn-outline btn-lg" onclick="navigateTo('dining')">
+                                <i class="fas fa-utensils"></i> Explore Dining
+                            </button>
+                        </div>
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">500+</span>
+                                <span class="stat-label">Luxury Rooms</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">12</span>
+                                <span class="stat-label">Restaurants</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">24/7</span>
+                                <span class="stat-label">Concierge</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">4.9★</span>
+                                <span class="stat-label">Guest Rating</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-image">
+                        <div class="hotel-3d">🏨</div>
+                    </div>
+                </div>
+
+                <!-- Quick Services -->
+                <div class="quick-services">
+                    <h2 class="section-title">Our Premium Services</h2>
+                    <div class="services-grid">
+                        <div class="service-card" onclick="navigateTo('booking')">
+                            <div class="service-icon">🛏️</div>
+                            <h3>Room Booking</h3>
+                            <p>Reserve your perfect stay</p>
+                        </div>
+                        <div class="service-card" onclick="navigateTo('dining')">
+                            <div class="service-icon">🍽️</div>
+                            <h3>Fine Dining</h3>
+                            <p>World-class cuisine</p>
+                        </div>
+                        <div class="service-card" onclick="navigateTo('services')">
+                            <div class="service-icon">🧖</div>
+                            <h3>Spa & Wellness</h3>
+                            <p>Relax and rejuvenate</p>
+                        </div>
+                        <div class="service-card" onclick="navigateTo('services')">
+                            <div class="service-icon">🏊</div>
+                            <h3>Pool & Fitness</h3>
+                            <p>Stay active on vacation</p>
+                        </div>
+                        <div class="service-card" onclick="navigateTo('services')">
+                            <div class="service-icon">🚗</div>
+                            <h3>Transportation</h3>
+                            <p>Airport transfers & tours</p>
+                        </div>
+                        <div class="service-card" onclick="navigateTo('services')">
+                            <div class="service-icon">🎉</div>
+                            <h3>Events</h3>
+                            <p>Weddings & conferences</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Rooms -->
+                <div class="featured-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Featured Accommodations</h2>
+                        <a href="#" class="view-all" onclick="navigateTo('booking')">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="rooms-carousel" id="featuredRooms">
+                        <!-- Rooms loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Testimonials -->
+                <div class="testimonials-section">
+                    <h2 class="section-title">What Our Guests Say</h2>
+                    <div class="testimonials-grid" id="testimonials">
+                        <!-- Testimonials loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Booking Section -->
+            <section class="section booking-section" id="bookingSection">
+                <div class="section-header">
+                    <h2 class="section-title">Book Your Stay</h2>
+                    <p>Find your perfect room</p>
+                </div>
+                <div class="booking-container">
+                    <div class="booking-filters">
+                        <div class="filter-group">
+                            <label>Check-in</label>
+                            <input type="date" id="checkInDate" class="filter-input">
+                        </div>
+                        <div class="filter-group">
+                            <label>Check-out</label>
+                            <input type="date" id="checkOutDate" class="filter-input">
+                        </div>
+                        <div class="filter-group">
+                            <label>Guests</label>
+                            <select id="guestCount" class="filter-input">
+                                <option value="1">1 Guest</option>
+                                <option value="2" selected>2 Guests</option>
+                                <option value="3">3 Guests</option>
+                                <option value="4">4 Guests</option>
+                                <option value="5+">5+ Guests</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Room Type</label>
+                            <select id="roomType" class="filter-input">
+                                <option value="all">All Types</option>
+                                <option value="Standard">Standard</option>
+                                <option value="Deluxe">Deluxe</option>
+                                <option value="Suite">Suite</option>
+                                <option value="Presidential">Presidential</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="searchRooms()">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                    <div class="rooms-list" id="roomsList">
+                        <!-- Rooms loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dining Section -->
+            <section class="section dining-section" id="diningSection">
+                <div class="dining-hero">
+                    <h1 class="dining-title">Culinary Excellence</h1>
+                    <p>Experience world-class dining at our 12 restaurants</p>
+                </div>
+                <div class="dining-tabs">
+                    <button class="dining-tab active" data-category="all">All Restaurants</button>
+                    <button class="dining-tab" data-category="fine-dining">Fine Dining</button>
+                    <button class="dining-tab" data-category="casual">Casual</button>
+                    <button class="dining-tab" data-category="bar">Bar & Lounge</button>
+                    <button class="dining-tab" data-category="room-service">Room Service</button>
+                </div>
+                <div class="restaurants-grid" id="restaurantsGrid">
+                    <!-- Restaurants loaded dynamically -->
+                </div>
+                <div class="reservation-section">
+                    <h3>Make a Reservation</h3>
+                    <form class="reservation-form" id="reservationForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Restaurant</label>
+                                <select id="restaurantSelect" required>
+                                    <option value="">Select Restaurant</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="reservationDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Time</label>
+                                <input type="time" id="reservationTime" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Guests</label>
+                                <input type="number" id="reservationGuests" min="1" max="20" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-calendar-check"></i> Reserve Table
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Services Section -->
+            <section class="section services-section" id="servicesSection">
+                <h2 class="section-title">Hotel Services</h2>
+                <div class="services-categories">
+                    <div class="service-category">
+                        <div class="category-icon">🛎️</div>
+                        <h3>Room Service</h3>
+                        <p>24/7 in-room dining</p>
+                        <button class="btn btn-primary" onclick="showRoomService()">Order Now</button>
+                    </div>
+                    <div class="service-category">
+                        <div class="category-icon">🧖</div>
+                        <h3>Spa Services</h3>
+                        <p>Massages, treatments & more</p>
+                        <button class="btn btn-primary" onclick="showSpaMenu()">Book Spa</button>
+                    </div>
+                    <div class="service-category">
+                        <div class="category-icon">🏊</div>
+                        <h3>Recreation</h3>
+                        <p>Pool, gym & activities</p>
+                        <button class="btn btn-primary" onclick="showRecreation()">Explore</button>
+                    </div>
+                    <div class="service-category">
+                        <div class="category-icon">🚗</div>
+                        <h3>Concierge</h3>
+                        <p>Tours & transportation</p>
+                        <button class="btn btn-primary" onclick="showConcierge()">Request</button>
+                    </div>
+                </div>
+                <!-- Room Service Order Panel -->
+                <div class="room-service-panel" id="roomServicePanel" style="display: none;">
+                    <!-- Existing room service content from original design -->
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section class="section dashboard-section" id="dashboardSection">
+                <div class="dashboard-header">
+                    <h2 class="section-title">Your Dashboard</h2>
+                    <p class="dashboard-welcome">Welcome back, <span id="dashboardUserName">Guest</span>!</p>
+                </div>
+                <div class="dashboard-grid">
+                    <!-- Stats Cards -->
+                    <div class="dashboard-card stat-card">
+                        <div class="card-icon">📅</div>
+                        <div class="card-content">
+                            <h3 id="dashTotalBookings">0</h3>
+                            <p>Total Bookings</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-card stat-card">
+                        <div class="card-icon">🛎️</div>
+                        <div class="card-content">
+                            <h3 id="dashActiveOrders">0</h3>
+                            <p>Active Orders</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-card stat-card">
+                        <div class="card-icon">💳</div>
+                        <div class="card-content">
+                            <h3 id="dashTotalSpent">$0</h3>
+                            <p>Total Spent</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-card stat-card">
+                        <div class="card-icon">⭐</div>
+                        <div class="card-content">
+                            <h3 id="dashLoyaltyPoints">0</h3>
+                            <p>Loyalty Points</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="dashboard-card activity-card">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-list" id="activityList">
+                            <!-- Activity loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Reservations -->
+                    <div class="dashboard-card reservations-card">
+                        <h3>Upcoming Reservations</h3>
+                        <div class="reservations-list" id="reservationsList">
+                            <!-- Reservations loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="dashboard-card actions-card">
+                        <h3>Quick Actions</h3>
+                        <div class="quick-actions">
+                            <button class="action-btn" onclick="navigateTo('booking')">
+                                <i class="fas fa-bed"></i>
+                                <span>Book Room</span>
+                            </button>
+                            <button class="action-btn" onclick="navigateTo('dining')">
+                                <i class="fas fa-utensils"></i>
+                                <span>Dining</span>
+                            </button>
+                            <button class="action-btn" onclick="showRoomService()">
+                                <i class="fas fa-concierge-bell"></i>
+                                <span>Room Service</span>
+                            </button>
+                            <button class="action-btn" onclick="showSupport()">
+                                <i class="fas fa-headset"></i>
+                                <span>Support</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Spending Chart -->
+                    <div class="dashboard-card chart-card">
+                        <h3>Spending Overview</h3>
+                        <canvas id="spendingChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Grand Hotel</h4>
+                    <p>123 Luxury Avenue, City Center</p>
+                    <p>+1-555-0100</p>
+                    <p>service@grandhotel.com</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="#" onclick="navigateTo('booking')">Bookings</a>
+                    <a href="#" onclick="navigateTo('dining')">Dining</a>
+                    <a href="#" onclick="navigateTo('services')">Services</a>
+                    <a href="#" onclick="navigateTo('dashboard')">Dashboard</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Grand Hotel. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Admin Dashboard (Separate View) -->
+    <div class="admin-container" id="adminContainer" style="display: none;">
+        <!-- Admin content will be loaded here -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
