@@ -7,6 +7,41 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Dynamic Image Classes */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9)),
+                        url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=80') center/cover;
+        }
+        .room-card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px 12px 0 0;
+        }
+        .restaurant-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px 12px 0 0;
+        }
+        .service-card-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        .dining-hero {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.85), rgba(78, 205, 196, 0.85)),
+                        url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1920&q=80') center/cover;
+        }
+        .testimonial-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    </style>
 </head>
 <body>
     <!-- Custom Cursor -->
@@ -75,18 +110,21 @@
                 <div class="signup-link">
                     <p>New to Grand Hotel? <a href="#" onclick="showSignupModal()">Create account</a></p>
                 </div>
+                <div class="signup-link">
+                    <p>Or <a href="#" onclick="closeLoginModal(); showNotification('You can continue browsing without an account!', 'info')">continue browsing as guest</a></p>
+                </div>
             </form>
         </div>
     </div>
 
-    <!-- Signup Modal -->
-    <div class="login-modal" id="signupModal">
+    <!-- Signup Modal (Optional) -->
+    <div class="login-modal" id="signupModal" style="display: none;">
         <div class="login-container signup-container">
             <button class="close-login" onclick="closeSignupModal()">✕</button>
             <div class="login-header">
                 <span class="login-logo">🏨</span>
                 <h2>Create Your Account</h2>
-                <p>Join our luxury family</p>
+                <p>Join our luxury family (Optional)</p>
             </div>
             <form class="login-form" id="signupForm">
                 <div class="form-group">
@@ -99,7 +137,7 @@
                 </div>
                 <div class="form-group">
                     <label><i class="fas fa-phone"></i> Phone Number</label>
-                    <input type="tel" id="signupPhone" placeholder="+1 (555) 000-0000" required>
+                    <input type="tel" id="signupPhone" placeholder="+1 (555) 000-0000">
                 </div>
                 <div class="form-group">
                     <label><i class="fas fa-lock"></i> Password</label>
@@ -115,6 +153,9 @@
                 </button>
                 <div class="signup-link">
                     <p>Already have an account? <a href="#" onclick="showLoginModal()">Sign In</a></p>
+                </div>
+                <div class="signup-link">
+                    <p>Or <a href="#" onclick="closeSignupModal(); showNotification('You can continue browsing without an account!', 'info')">continue browsing as guest</a></p>
                 </div>
             </form>
         </div>
@@ -154,6 +195,10 @@
                 <button class="notification-btn" id="notificationBtn">
                     <i class="fas fa-bell"></i>
                     <span class="notification-badge" id="notificationBadge">3</span>
+                </button>
+                <button class="btn-login-nav" id="navLoginBtn" onclick="showLoginModal()" style="display: none;">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Sign In</span>
                 </button>
                 <div class="user-menu" id="userMenu">
                     <div class="user-avatar">
@@ -222,7 +267,7 @@
                         </div>
                     </div>
                     <div class="hero-image">
-                        <div class="hotel-3d">🏨</div>
+                        <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&q=80" alt="Luxury Hotel" class="hero-hotel-img">
                     </div>
                 </div>
 

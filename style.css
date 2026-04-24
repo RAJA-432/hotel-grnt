@@ -543,6 +543,32 @@ body {
     text-align: center;
 }
 
+/* Navigation Login Button */
+.btn-login-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow);
+}
+
+.btn-login-nav:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-login-nav i {
+    font-size: 1rem;
+}
+
 .user-menu {
     position: relative;
 }
@@ -766,6 +792,16 @@ body {
     align-items: center;
     justify-content: center;
     position: relative;
+}
+
+.hero-hotel-img {
+    width: 100%;
+    max-width: 550px;
+    height: auto;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: floatHotel 3s ease-in-out infinite;
+    object-fit: cover;
 }
 
 .hotel-3d {

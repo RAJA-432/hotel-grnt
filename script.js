@@ -21,9 +21,7 @@ async function initializeApp() {
     const savedUser = localStorage.getItem('hotelUser');
     if (savedUser) {
         currentUser = JSON.parse(savedUser);
-        showApp();
-    } else {
-        showLoginModal();
+        updateUIForLoggedInUser();
     }
     
     // Initialize custom cursor
@@ -31,6 +29,9 @@ async function initializeApp() {
     
     // Simulate loading
     simulateLoading();
+    
+    // Show app immediately - no login required to browse
+    showApp();
 }
 
 function simulateLoading() {
@@ -138,8 +139,14 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         localStorage.setItem('hotelUser', JSON.stringify(user));
         
         closeLoginModal();
-        showApp();
+        updateUIForLoggedInUser();
         showNotification('Welcome back, ' + user.name + '!', 'success');
+        
+        // If there was a pending action, execute it
+        if (pendingAction) {
+            pendingAction();
+            pendingAction = null;
+        }
         
     } catch (error) {
         showNotification('Login failed. Please try again.', 'error');
@@ -149,7 +156,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     }
 });
 
-// Signup Form Handler
+// Signup Form Handler (Optional)
 document.getElementById('signupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     
@@ -185,8 +192,14 @@ document.getElementById('signupForm').addEventListener('submit', async (e) => {
         localStorage.setItem('hotelUser', JSON.stringify(user));
         
         closeSignupModal();
-        showApp();
+        updateUIForLoggedInUser();
         showNotification('Account created successfully! Welcome to Grand Hotel.', 'success');
+        
+        // If there was a pending action, execute it
+        if (pendingAction) {
+            pendingAction();
+            pendingAction = null;
+        }
         
     } catch (error) {
         showNotification('Signup failed. Please try again.', 'error');
@@ -208,10 +221,21 @@ document.querySelectorAll('.login-tab').forEach(tab => {
 function logout() {
     localStorage.removeItem('hotelUser');
     currentUser = null;
-    document.getElementById('appContainer').style.display = 'none';
-    document.getElementById('adminContainer').style.display = 'none';
-    showLoginModal();
-    showNotification('You have been logged out.', 'info');
+    updateUIForGuest();
+    showNotification('You have been logged out. You can continue browsing.', 'info');
+}
+
+// Variable to store pending action that requires login
+let pendingAction = null;
+
+// Check if user is logged in, if not show login modal with optional action
+function requireLogin(action = null) {
+    if (!currentUser) {
+        pendingAction = action;
+        showLoginModal();
+        return false;
+    }
+    return true;
 }
 
 // ============================================
@@ -221,12 +245,11 @@ function logout() {
 function showApp() {
     document.getElementById('appContainer').style.display = 'block';
     
-    // Update user info
+    // Update user info if logged in
     if (currentUser) {
-        document.getElementById('userName').textContent = currentUser.name;
-        document.getElementById('userRole').textContent = currentUser.room || currentUser.role;
-        document.getElementById('userAvatar').textContent = currentUser.avatar || '👤';
-        document.getElementById('dashboardUserName').textContent = currentUser.name;
+        updateUIForLoggedInUser();
+    } else {
+        updateUIForGuest();
     }
     
     // Load data
@@ -237,6 +260,22 @@ function showApp() {
     
     // Navigate to home
     navigateTo('home');
+}
+
+function updateUIForLoggedInUser() {
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('userRole').textContent = currentUser.room || currentUser.role;
+    document.getElementById('userAvatar').textContent = currentUser.avatar || '👤';
+    document.getElementById('dashboardUserName').textContent = currentUser.name;
+    document.getElementById('navLoginBtn').style.display = 'none';
+}
+
+function updateUIForGuest() {
+    document.getElementById('userName').textContent = 'Browse Mode';
+    document.getElementById('userRole').textContent = 'Explore our hotel';
+    document.getElementById('userAvatar').textContent = '👤';
+    document.getElementById('dashboardUserName').textContent = 'Guest';
+    document.getElementById('navLoginBtn').style.display = 'inline-flex';
 }
 
 // ============================================
@@ -289,16 +328,16 @@ document.getElementById('mobileMenuBtn').addEventListener('click', function() {
 
 function loadFeaturedRooms() {
     const rooms = [
-        { type: 'Standard', name: 'Deluxe King Room', price: 199, features: ['King Bed', 'City View', '40m²'], emoji: '🛏️' },
-        { type: 'Deluxe', name: 'Executive Suite', price: 349, features: ['2 Queen Beds', 'Ocean View', '65m²'], emoji: '🏨' },
-        { type: 'Suite', name: 'Presidential Suite', price: 899, features: ['3 Bedrooms', 'Panoramic View', '200m²'], emoji: '👑' },
-        { type: 'Premium', name: 'Garden Villa', price: 599, features: ['Private Pool', 'Garden', '120m²'], emoji: '🌴' }
+        { type: 'Standard', name: 'Deluxe King Room', price: 199, features: ['King Bed', 'City View', '40m²'], image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=400&q=80' },
+        { type: 'Deluxe', name: 'Executive Suite', price: 349, features: ['2 Queen Beds', 'Ocean View', '65m²'], image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400&q=80' },
+        { type: 'Suite', name: 'Presidential Suite', price: 899, features: ['3 Bedrooms', 'Panoramic View', '200m²'], image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400&q=80' },
+        { type: 'Premium', name: 'Garden Villa', price: 599, features: ['Private Pool', 'Garden', '120m²'], image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=400&q=80' }
     ];
     
     const container = document.getElementById('featuredRooms');
     container.innerHTML = rooms.map(room => `
         <div class="room-card">
-            <div class="room-image">${room.emoji}</div>
+            <img src="${room.image}" alt="${room.name}" class="room-card-img">
             <div class="room-details">
                 <div class="room-type">${room.type}</div>
                 <h3 class="room-name">${room.name}</h3>
@@ -316,9 +355,9 @@ function loadFeaturedRooms() {
 
 function loadTestimonials() {
     const testimonials = [
-        { name: 'Sarah Johnson', location: 'New York', rating: 5, text: 'Absolutely stunning hotel! The service was impeccable and the room was luxurious. Will definitely come back!', avatar: '👩' },
-        { name: 'Michael Chen', location: 'Singapore', rating: 5, text: 'Best hotel experience ever. The dining options are world-class and the staff went above and beyond.', avatar: '👨' },
-        { name: 'Emma Williams', location: 'London', rating: 5, text: 'Perfect location, beautiful rooms, and amazing spa. Our anniversary trip was made special by Grand Hotel.', avatar: '👱‍♀️' }
+        { name: 'Sarah Johnson', location: 'New York', rating: 5, text: 'Absolutely stunning hotel! The service was impeccable and the room was luxurious. Will definitely come back!', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80' },
+        { name: 'Michael Chen', location: 'Singapore', rating: 5, text: 'Best hotel experience ever. The dining options are world-class and the staff went above and beyond.', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80' },
+        { name: 'Emma Williams', location: 'London', rating: 5, text: 'Perfect location, beautiful rooms, and amazing spa. Our anniversary trip was made special by Grand Hotel.', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80' }
     ];
     
     const container = document.getElementById('testimonials');
@@ -327,7 +366,7 @@ function loadTestimonials() {
             <div class="testimonial-stars">${'★'.repeat(t.rating)}</div>
             <p class="testimonial-text">"${t.text}"</p>
             <div class="testimonial-author">
-                <div class="author-avatar">${t.avatar}</div>
+                <img src="${t.avatar}" alt="${t.name}" class="testimonial-avatar">
                 <div class="author-info">
                     <h4>${t.name}</h4>
                     <p>${t.location}</p>
@@ -356,14 +395,14 @@ function searchRooms() {
     const searchCheckOut = checkOut || tomorrow.toISOString().split('T')[0];
     
     const allRooms = [
-        { id: 101, type: 'Standard', name: 'Standard King Room', price: 149, guests: 2, size: '35m²', amenities: ['WiFi', 'TV', 'Mini Bar'], emoji: '🛏️', available: true },
-        { id: 102, type: 'Standard', name: 'Standard Twin Room', price: 139, guests: 2, size: '35m²', amenities: ['WiFi', 'TV', 'City View'], emoji: '🛏️', available: true },
-        { id: 201, type: 'Deluxe', name: 'Deluxe Ocean View', price: 249, guests: 3, size: '50m²', amenities: ['Ocean View', 'Balcony', 'Jacuzzi'], emoji: '🌊', available: true },
-        { id: 202, type: 'Deluxe', name: 'Deluxe Garden Suite', price: 279, guests: 3, size: '55m²', amenities: ['Garden View', 'Living Room', 'Kitchenette'], emoji: '🌺', available: true },
-        { id: 301, type: 'Suite', name: 'Executive Suite', price: 449, guests: 4, size: '85m²', amenities: ['Panoramic View', '2 Bedrooms', 'Butler Service'], emoji: '🏨', available: true },
-        { id: 302, type: 'Suite', name: 'Family Suite', price: 399, guests: 6, size: '95m²', amenities: ['3 Bedrooms', 'Kitchen', 'Kids Area'], emoji: '👨‍👩‍👧‍👦', available: true },
-        { id: 401, type: 'Presidential', name: 'Presidential Penthouse', price: 999, guests: 6, size: '250m²', amenities: ['Private Elevator', 'Rooftop Terrace', 'Personal Chef'], emoji: '👑', available: true },
-        { id: 402, type: 'Presidential', name: 'Royal Villa', price: 1499, guests: 8, size: '400m²', amenities: ['Private Pool', 'Cinema Room', '24/7 Butler'], emoji: '🏰', available: false }
+        { id: 101, type: 'Standard', name: 'Standard King Room', price: 149, guests: 2, size: '35m²', amenities: ['WiFi', 'TV', 'Mini Bar'], image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=400&q=80', available: true },
+        { id: 102, type: 'Standard', name: 'Standard Twin Room', price: 139, guests: 2, size: '35m²', amenities: ['WiFi', 'TV', 'City View'], image: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=400&q=80', available: true },
+        { id: 201, type: 'Deluxe', name: 'Deluxe Ocean View', price: 249, guests: 3, size: '50m²', amenities: ['Ocean View', 'Balcony', 'Jacuzzi'], image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400&q=80', available: true },
+        { id: 202, type: 'Deluxe', name: 'Deluxe Garden Suite', price: 279, guests: 3, size: '55m²', amenities: ['Garden View', 'Living Room', 'Kitchenette'], image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400&q=80', available: true },
+        { id: 301, type: 'Suite', name: 'Executive Suite', price: 449, guests: 4, size: '85m²', amenities: ['Panoramic View', '2 Bedrooms', 'Butler Service'], image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=400&q=80', available: true },
+        { id: 302, type: 'Suite', name: 'Family Suite', price: 399, guests: 6, size: '95m²', amenities: ['3 Bedrooms', 'Kitchen', 'Kids Area'], image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=400&q=80', available: true },
+        { id: 401, type: 'Presidential', name: 'Presidential Penthouse', price: 999, guests: 6, size: '250m²', amenities: ['Private Elevator', 'Rooftop Terrace', 'Personal Chef'], image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=80', available: true },
+        { id: 402, type: 'Presidential', name: 'Royal Villa', price: 1499, guests: 8, size: '400m²', amenities: ['Private Pool', 'Cinema Room', '24/7 Butler'], image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=400&q=80', available: false }
     ];
     
     // Filter rooms
@@ -376,7 +415,7 @@ function searchRooms() {
     const container = document.getElementById('roomsList');
     container.innerHTML = filteredRooms.map(room => `
         <div class="room-card" style="display: grid; grid-template-columns: 1fr 2fr; gap: 0;">
-            <div class="room-image" style="height: 100%; border-radius: 0; border-radius: var(--radius-lg) 0 0 var(--radius-lg);">${room.emoji}</div>
+            <img src="${room.image}" alt="${room.name}" class="room-card-img" style="height: 100%; border-radius: var(--radius-lg) 0 0 var(--radius-lg);">
             <div class="room-details" style="display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <div class="room-type">${room.type}</div>
@@ -399,8 +438,7 @@ function searchRooms() {
 }
 
 async function bookRoom(roomId) {
-    if (!currentUser) {
-        showLoginModal();
+    if (!requireLogin(() => bookRoom(roomId))) {
         return;
     }
     
@@ -435,20 +473,20 @@ searchRooms();
 
 function loadRestaurants() {
     const restaurants = [
-        { id: 1, name: 'Le Gourmet', cuisine: 'French Fine Dining', rating: 5, emoji: '🇫🇷', hours: '18:00 - 23:00', type: 'fine-dining' },
-        { id: 2, name: 'Sakura', cuisine: 'Japanese Sushi Bar', rating: 5, emoji: '🇯🇵', hours: '12:00 - 22:00', type: 'fine-dining' },
-        { id: 3, name: 'Bella Italia', cuisine: 'Italian Trattoria', rating: 4, emoji: '🇮🇹', hours: '11:00 - 23:00', type: 'casual' },
-        { id: 4, name: 'The Steakhouse', cuisine: 'American Grill', rating: 5, emoji: '🥩', hours: '17:00 - 00:00', type: 'fine-dining' },
-        { id: 5, name: 'Sky Lounge', cuisine: 'Cocktails & Tapas', rating: 4, emoji: '🍸', hours: '16:00 - 02:00', type: 'bar' },
-        { id: 6, name: 'Café Vienna', cuisine: 'Café & Pastries', rating: 4, emoji: '☕', hours: '06:00 - 22:00', type: 'casual' },
-        { id: 7, name: 'Ocean Blue', cuisine: 'Seafood Restaurant', rating: 5, emoji: '🦞', hours: '12:00 - 23:00', type: 'fine-dining' },
-        { id: 8, name: '24/7 Room Service', cuisine: 'International', rating: 4, emoji: '🛎️', hours: 'Open 24 Hours', type: 'room-service' }
+        { id: 1, name: 'Le Gourmet', cuisine: 'French Fine Dining', rating: 5, image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=400&q=80', hours: '18:00 - 23:00', type: 'fine-dining' },
+        { id: 2, name: 'Sakura', cuisine: 'Japanese Sushi Bar', rating: 5, image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=400&q=80', hours: '12:00 - 22:00', type: 'fine-dining' },
+        { id: 3, name: 'Bella Italia', cuisine: 'Italian Trattoria', rating: 4, image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&q=80', hours: '11:00 - 23:00', type: 'casual' },
+        { id: 4, name: 'The Steakhouse', cuisine: 'American Grill', rating: 5, image: 'https://images.unsplash.com/photo-1544025162-d76690b67f61?w=400&q=80', hours: '17:00 - 00:00', type: 'fine-dining' },
+        { id: 5, name: 'Sky Lounge', cuisine: 'Cocktails & Tapas', rating: 4, image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&q=80', hours: '16:00 - 02:00', type: 'bar' },
+        { id: 6, name: 'Café Vienna', cuisine: 'Café & Pastries', rating: 4, image: 'https://images.unsplash.com/photo-1554118174-178936015fc5?w=400&q=80', hours: '06:00 - 22:00', type: 'casual' },
+        { id: 7, name: 'Ocean Blue', cuisine: 'Seafood Restaurant', rating: 5, image: 'https://images.unsplash.com/photo-1534353473418-4cfa695f87bd?w=400&q=80', hours: '12:00 - 23:00', type: 'fine-dining' },
+        { id: 8, name: '24/7 Room Service', cuisine: 'International', rating: 4, image: 'https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=400&q=80', hours: 'Open 24 Hours', type: 'room-service' }
     ];
     
     const container = document.getElementById('restaurantsGrid');
     container.innerHTML = restaurants.map(rest => `
         <div class="restaurant-card">
-            <div class="restaurant-image">${rest.emoji}</div>
+            <img src="${rest.image}" alt="${rest.name}" class="restaurant-img">
             <div class="restaurant-info">
                 <h3 class="restaurant-name">${rest.name}</h3>
                 <div class="restaurant-cuisine">${rest.cuisine}</div>
@@ -493,8 +531,7 @@ document.querySelectorAll('.dining-tab').forEach(tab => {
 });
 
 function makeReservation(restaurantId) {
-    if (!currentUser) {
-        showLoginModal();
+    if (!requireLogin(() => makeReservation(restaurantId))) {
         return;
     }
     
